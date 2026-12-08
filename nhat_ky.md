@@ -5,6 +5,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 | Lượt | Phần | Commit trước khi giao | Chế độ | Tệp agent đổi | Kết quả npm test | Quyết định | Lý do và bằng chứng |
 |---|---|---|---|---|---|---|---|
 | 1 | A | `ef7205d` | Hỏi trước (Manual) | `src/filters.js` | tests 14, pass 7, fail 7 | Giữ | Diff chỉ thêm thân hàm `filterByStatus` ở `src/filters.js`; 3 test phần A và 4 test cũ đều qua; thử thêm bằng `node -e`: `' Done '` ra `['T3']`, bỏ qua `status`/truyền `null`/`123` đều trả mảng mới 6 việc (`newArray: true`), dữ liệu xấu (`done: 'false'`, `done: 1`, thiếu `done`) được coi là chưa xong. |
+| 2 | B | `f632038` | Hỏi trước (Manual) | `src/report.js` | tests 14, pass 9, fail 5 | Giữ | Diff chỉ thêm thân hàm `countOverdueByAssignee` ở `src/report.js`, dùng `getFullYear/getMonth/getDate` theo giờ máy; 2 test phần B qua; thử thêm bằng `node -e`: lúc `00:30` ngày 08/12 ra `{ Nam: 2, Linh: 1, 'Chưa giao': 1 }`, ngày 01/12 ra `{}`, dữ liệu xấu (`done: 'false'`, `assignee: '  An  '`, `assignee: '   '`, `due: ''`) ra `{ An: 1, 'Chưa giao': 1 }`, truyền `now` không hợp lệ ném đúng `Thời điểm không hợp lệ`. |
 
 ## Yêu cầu đã gửi
 
@@ -12,3 +13,6 @@ Chép nguyên văn từng yêu cầu đã gửi cho agent, mỗi lượt một m
 
 ### Lượt 1
 Chỉ sửa tệp `src/filters.js`, hoàn thiện hàm `filterByStatus(tasks, status)` theo quy ước: việc đã xong khi và chỉ khi `done === true` (mọi giá trị khác như `false`, chuỗi `'false'`, số `1`, thiếu trường `done` là chưa xong); `status` bỏ khoảng trắng hai đầu và không phân biệt hoa thường (`'all'`, `'active'`, `'done'`), các giá trị khác kể cả không truyền/`null`/số thì lấy mọi việc và không báo lỗi; luôn trả mảng mới, giữ thứ tự và không làm đổi danh sách hay việc truyền vào. Không sửa các tệp khác.
+
+### Lượt 2
+Chỉ sửa tệp `src/report.js`, hoàn thiện hàm `countOverdueByAssignee(tasks, now)` đếm số việc quá hạn theo từng người phụ trách tại thời điểm `now`: chỉ tính việc chưa xong (`done !== true`) có hạn `due` (`YYYY-MM-DD`) trước ngày của `now` theo giờ máy (đúng ngày hôm nay chưa quá hạn, hạn trống/`null`/thiếu `due` không tính); tên người bỏ khoảng trắng hai đầu, trống/`null`/thiếu thì ghi `'Chưa giao'`; chỉ giữ người có ít nhất 1 việc quá hạn (không ai thì trả `{}`); dùng đúng `now` truyền vào cho kết quả đúng ở mọi múi giờ; nếu `now` không phải `Date` hợp lệ thì ném `Error('Thời điểm không hợp lệ')`; không sửa danh sách hay việc truyền vào. Không sửa các tệp khác.
